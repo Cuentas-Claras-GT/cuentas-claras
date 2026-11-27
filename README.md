@@ -136,6 +136,22 @@ Después abra `http://127.0.0.1:8000`. El portal incluye estas páginas:
 - **Transparencia** — incoherencias y defectos detectados en el portal oficial.
 - **Glosario** — términos LAIP, renglones y conceptos presupuestarios.
 
+#### Capturas
+
+Las capturas muestran datos reales de la Municipalidad de Quetzaltenango.
+
+| Inicio | Personal |
+|--------|----------|
+| ![Página de inicio](docs/screenshots/index.png) | ![Personal](docs/screenshots/personal.png) |
+
+| Salarios | Presupuesto |
+|----------|-------------|
+| ![Salarios](docs/screenshots/salarios.png) | ![Presupuesto](docs/screenshots/presupuesto.png) |
+
+| Transparencia |
+|---------------|
+| ![Transparencia](docs/screenshots/transparencia.png) |
+
 ### OCR para PDFs escaneados (opcional)
 
 El OCR usa la API de Gemini. Defina la clave en una variable de entorno antes de ejecutarlo:
