@@ -1,0 +1,438 @@
+/* Charts, meters, accordion, modal and home components. Tokens live in base.css. */
+
+.chart-card {
+  border: 1px solid var(--border);
+  background: #fff;
+  padding: 18px 20px;
+  margin-bottom: 20px;
+}
+
+.chart-title {
+  text-align: center;
+  font-size: 1.3rem;
+  font-weight: 400;
+  margin: 0 0 12px;
+}
+
+.chart-legend-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.chart .grid-line {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.chart .axis-text {
+  fill: var(--muted);
+  font-size: 12px;
+  font-family: var(--font);
+}
+
+.chart .col rect.bar {
+  fill: var(--primary);
+}
+
+.chart .col rect.bar.s1 {
+  fill: var(--accent);
+}
+
+.chart .col.active rect.bar {
+  fill: var(--accent);
+  stroke: var(--accent-dark);
+}
+
+.chart .col:hover rect.hit {
+  fill: rgba(18, 88, 107, 0.08);
+}
+
+.chart .col[data-key] {
+  cursor: pointer;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 0.88rem;
+  margin: 8px 0;
+}
+
+.legend i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  vertical-align: -1px;
+  background: var(--primary);
+}
+
+.legend i.s1 {
+  background: var(--accent);
+}
+
+.legend i.s2 {
+  background: #7b8a93;
+}
+
+/* Horizontal bar list */
+.hbars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hbar {
+  display: grid;
+  grid-template-columns: minmax(150px, 36%) 1fr minmax(84px, auto);
+  gap: 4px 14px;
+  align-items: center;
+  width: 100%;
+  padding: 8px 6px;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: none;
+  text-align: left;
+  font-size: 0.95rem;
+}
+
+button.hbar:hover,
+button.hbar.active {
+  background: var(--cream);
+}
+
+.hbar-label small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.hbar-track {
+  height: 18px;
+  background: #eef1f3;
+}
+
+.hbar-fill {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  background: var(--primary);
+}
+
+.hbar-fill.s1 {
+  background: var(--accent);
+}
+
+.hbar-fill.s2 {
+  background: #7b8a93;
+}
+
+.hbar-value {
+  text-align: right;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Execution meter */
+.meter {
+  position: relative;
+  height: 46px;
+  background: #eef1f3;
+  margin: 34px 0 30px;
+}
+
+.meter-fill {
+  height: 100%;
+  background: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 10px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.15rem;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.meter-mark {
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  width: 3px;
+  background: var(--accent-dark);
+}
+
+.meter-mark span {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--accent-dark);
+}
+
+.meter-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-top: -24px;
+}
+
+/* Split bar */
+.split {
+  display: flex;
+  height: 54px;
+  gap: 2px;
+}
+
+.split-seg {
+  min-width: 3px;
+  background: var(--primary);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  font-weight: 700;
+  font-size: 1.05rem;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.split-seg.s1 {
+  background: var(--accent);
+  color: #33270a;
+}
+
+.split-seg.s2 {
+  background: #7b8a93;
+}
+
+.progress-track {
+  width: 100%;
+  min-width: 70px;
+  height: 8px;
+  background: #e7ebee;
+  margin-top: 4px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--primary);
+}
+
+.progress-fill.inv {
+  background: #2b9c2f;
+}
+
+.chart-tooltip {
+  position: fixed;
+  pointer-events: none;
+  z-index: 1500;
+  background: var(--primary-dark);
+  color: #fff;
+  padding: 9px 12px;
+  font-size: 0.86rem;
+  line-height: 1.4;
+  max-width: 290px;
+  display: none;
+}
+
+.chart-tooltip small {
+  display: block;
+  color: #c9dfe5;
+}
+
+/* Budget chart controls and year timeline */
+.chart-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.year-timeline {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 240px;
+  position: relative;
+  padding: 20px 12px 4px;
+}
+
+.year-timeline-line {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: 27px;
+  height: 4px;
+  background: var(--primary);
+}
+
+.year-node {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: none;
+  border: none;
+  padding: 0;
+  z-index: 1;
+}
+
+.year-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px var(--primary);
+}
+
+.year-node.active .year-dot {
+  width: 18px;
+  height: 18px;
+  background: var(--accent);
+}
+
+.year-label {
+  margin-top: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.year-badge {
+  position: absolute;
+  top: -24px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 2px 9px;
+}
+
+/* Program accordion */
+.accordion-btn {
+  background: #fff;
+  border: 1px solid var(--primary);
+  padding: 1px 7px;
+  margin-right: 8px;
+  font-size: 0.75rem;
+  color: var(--primary);
+}
+
+.accordion-row td {
+  background: var(--cream);
+  padding: 14px;
+}
+
+.accordion-box {
+  border: 1px solid var(--border);
+  background: #fff;
+  padding: 14px;
+  overflow-x: auto;
+}
+
+.accordion-box h4 {
+  margin: 14px 0 6px;
+  font-size: 0.95rem;
+}
+
+/* Person modal */
+.modal.hidden {
+  display: none;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(11, 63, 78, 0.6);
+}
+
+.modal-content {
+  position: relative;
+  background: #fff;
+  border-top: 6px solid var(--accent);
+  width: min(1040px, 100%);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-header h2 {
+  font-size: 1.25rem;
+  margin: 0;
+}
+
+.modal-body {
+  padding: 4px 20px 20px;
+  overflow-y: auto;
+}
+
+@media (max-width: 640px) {
+  .hbar {
+    grid-template-columns: 1fr auto;
+  }
+
+  .hbar-label {
+    grid-column: 1 / -1;
+  }
+
+  .chart-card {
+    padding: 14px 10px;
+  }
+}
+
+/* Program detail: three headline shares inside the accordion */
+.mini-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin: 14px 0 6px;
+}
+
+.mini-card {
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--accent);
+  background: var(--page);
+  padding: 10px 12px;
+}

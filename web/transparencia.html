@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Transparencia — La Información Pública</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/base.css" />
+  <link rel="stylesheet" href="/components.css" />
+  <link rel="stylesheet" href="/viz.css" />
+</head>
+<body data-page="transparencia">
+  <header id="siteHeader"></header>
+
+  <main>
+    <div class="wrap page-intro reveal">
+      <div class="eyebrow">Calidad de la publicación · Decreto 57-2008</div>
+      <h1>¿Qué tan bien publica su información?</h1>
+      <p class="lede">La ley obliga a la <span data-entity-name></span> a publicar documentos cada mes. Aquí se ve qué documentos existen, cuándo se publicaron y qué datos no cuadran dentro de ellos.</p>
+    </div>
+
+    <div class="band">
+      <div class="wrap steps">
+        <div class="step">
+          <div class="step-top"><span class="step-num">1.</span><strong>Se guarda cada documento</strong></div>
+          <p>Cada PDF se descarga con su fecha de publicación y una huella digital que permite detectar si después se reemplaza.</p>
+        </div>
+        <div class="step">
+          <div class="step-top"><span class="step-num">2.</span><strong>Se miden las fechas</strong></div>
+          <p>Se cuentan los días entre el fin del mes que el documento reporta y la fecha en que el portal oficial dice que se publicó.</p>
+        </div>
+        <div class="step">
+          <div class="step-top"><span class="step-num">3.</span><strong>Se revisan las sumas</strong></div>
+          <p>Si un total no coincide con sus partes, o el título no coincide con el contenido, se anota la diferencia con enlace al PDF.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="qtabs" role="tablist" aria-label="Vistas de transparencia">
+        <button class="qtab" role="tab" data-view="documentos">¿Qué documentos se revisaron?</button>
+        <button class="qtab" role="tab" data-view="fechas">¿Cuándo se publican?</button>
+        <button class="qtab" role="tab" data-view="hallazgos">¿Qué datos no cuadran?</button>
+      </div>
+
+      <section id="view-documentos" class="view">
+        <h2>¿Qué documentos se revisaron?</h2>
+        <p class="explain">Cada documento oficial que el portal descargó, agrupado por <a class="term" data-term="numeral" href="glosario.html">numeral</a>. “Leído” indica que sus filas se pasaron a tablas. Un PDF escaneado como imagen necesita <a class="term" data-term="ocr" href="glosario.html">OCR</a> antes de poder leerse.</p>
+        <div id="docTotals"></div>
+        <div class="grid-2">
+          <div>
+            <h3>Documentos por numeral</h3>
+            <div id="docNumeralBars"></div>
+          </div>
+          <div>
+            <h3>Estado de lectura</h3>
+            <div id="docStatusSplit"></div>
+          </div>
+        </div>
+        <h3>Lista de documentos</h3>
+        <p class="explain">La huella <a class="term" data-term="sha256" href="glosario.html">SHA-256</a> identifica el archivo exacto que se descargó: si el PDF cambia, la huella cambia.</p>
+        <div class="toolbar">
+          <select id="docNumeralFilter" aria-label="Numeral"><option value="">Todos los numerales</option></select>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Numeral</th><th>Título en el portal</th><th>Período dentro del PDF</th><th>Publicado</th><th class="num">Días hasta publicar</th><th>Estado</th><th class="num">Filas</th><th>Huella / diferencias</th><th>Archivo</th></tr></thead>
+          <tbody id="documentsBody"></tbody>
+        </table></div>
+        <div class="pagination">
+          <span id="docInfo"></span>
+          <div><button id="docPrev">Anterior</button> <button id="docNext">Siguiente</button></div>
+        </div>
+      </section>
+
+      <section id="view-fechas" class="view">
+        <h2>¿Cuántos días pasan hasta que se publica un documento?</h2>
+        <p class="explain">Para cada documento mensual se cuentan los días entre el último día del mes reportado y la fecha de publicación que declara el portal oficial. Cada columna es la mediana de los documentos de ese mes.</p>
+        <div id="delayCaveat"></div>
+        <div class="chart-card" id="delayChart"><div class="empty">Se cargan los datos…</div></div>
+        <div id="delayTotals"></div>
+        <h3>Mediana de días por numeral</h3>
+        <div id="delayNumeralBars"></div>
+        <p class="muted-sm">El detalle por documento está en la columna “Días hasta publicar” de la pestaña “¿Qué documentos se revisaron?”.</p>
+      </section>
+
+      <section id="view-hallazgos" class="view">
+        <h2>¿Qué datos no cuadran dentro de los documentos?</h2>
+        <p class="explain">Revisiones aritméticas y de coherencia sobre cada PDF: por ejemplo, un total que no es la suma de sus partes. Cada fila muestra el valor esperado, el valor que reporta el documento y el enlace para comprobarlo. Haga clic en una barra para filtrar la tabla.</p>
+        <div id="alertsBox"></div>
+        <div id="findingsTotals"></div>
+        <div id="findingsBars"></div>
+        <div class="toolbar" style="margin-top:18px">
+          <select id="findingTypeFilter" aria-label="Tipo de diferencia"><option value="">Todos los tipos</option></select>
+          <input id="findingPeriodFilter" type="search" placeholder="Filtrar por mes (ej. 2026-10)…" aria-label="Mes" style="max-width:260px" />
+          <button id="findingFilterBtn" class="primary">Filtrar</button>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Severidad</th><th>Tipo / mes</th><th>Persona / documento</th><th>Diferencia detectada</th><th>Esperado y reportado</th><th>PDF</th></tr></thead>
+          <tbody id="findingsBody"></tbody>
+        </table></div>
+        <div class="pagination">
+          <span id="findingsInfo"></span>
+          <div><button id="findingsPrev">Anterior</button> <button id="findingsNext">Siguiente</button></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="band" style="margin-top:30px">
+      <div class="wrap sources">
+        <div>
+          <p class="label">Fuentes de datos</p>
+          <ul>
+            <li>Documentos de los numerales 03, 04, 07 y 08 publicados en el <a data-portal-link href="#" target="_blank" rel="noopener">portal oficial de la municipalidad</a>.</li>
+            <li>La fecha de publicación es la que declara el portal oficial para cada archivo.</li>
+            <li>Cada fila enlaza al PDF original.</li>
+          </ul>
+        </div>
+        <div>
+          <p class="label">Nota</p>
+          <p>Una diferencia detectada describe lo que dice el documento; no explica su causa. Puede venir de un error de digitación en el PDF o de un error de lectura automática. La columna de severidad ordena las revisiones por tipo, no califica a personas. Verifique siempre en el PDF enlazado.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="siteFooter"></footer>
+
+  <script src="/common.js"></script>
+  <script src="/viz.js"></script>
+  <script src="/person_modal.js"></script>
+  <script src="/documents_view.js"></script>
+  <script src="/transparencia.js"></script>
+</body>
+</html>

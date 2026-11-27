@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Te lo explicamos — La Información Pública</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/base.css" />
+  <link rel="stylesheet" href="/components.css" />
+  <link rel="stylesheet" href="/viz.css" />
+</head>
+<body data-page="glosario">
+  <header id="siteHeader"></header>
+
+  <main>
+    <div class="wrap page-intro reveal">
+      <div class="eyebrow">Te lo explicamos</div>
+      <h1>¿Qué significa cada término?</h1>
+      <p class="lede">Los documentos oficiales usan palabras técnicas. Aquí está cada una en lenguaje sencillo, y después, cómo se construyó este portal.</p>
+    </div>
+
+    <section class="block">
+      <div class="wrap">
+        <p class="label">Glosario</p>
+        <dl class="glossary" id="glossaryList"></dl>
+      </div>
+    </section>
+
+    <div class="band" id="metodo">
+      <div class="wrap">
+        <p class="label">Cómo se hizo</p>
+        <h2>Del PDF oficial a la tabla, en cuatro pasos</h2>
+        <p class="explain">El mismo proceso se aplica a cada municipalidad y a cada documento. Se puede repetir sin duplicar ni alterar los datos anteriores.</p>
+        <div class="steps">
+          <div class="step">
+            <div class="step-top"><span class="step-num">1.</span><strong>Descarga</strong></div>
+            <p>Se recorren los numerales del portal oficial y se descarga cada PDF con su título, su dirección web y su fecha de publicación declarada.</p>
+          </div>
+          <div class="step">
+            <div class="step-top"><span class="step-num">2.</span><strong>Huella digital</strong></div>
+            <p>Se calcula la huella SHA-256 del archivo y se guarda con la fecha de captura. Si el archivo cambia después, queda registrado.</p>
+          </div>
+          <div class="step">
+            <div class="step-top"><span class="step-num">3.</span><strong>Extracción</strong></div>
+            <p>El texto del PDF se lee con reglas fijas. Solo los PDF escaneados usan reconocimiento de texto, y su resultado se valida contra las sumas del documento.</p>
+          </div>
+          <div class="step">
+            <div class="step-top"><span class="step-num">4.</span><strong>Tabla con fuente</strong></div>
+            <p>Cada fila se guarda con el texto original, su versión normalizada y la página del PDF de donde salió. Por eso cada cifra tiene un enlace.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="block">
+      <div class="wrap sources">
+        <div>
+          <p class="label">Qué muestra el portal</p>
+          <ul>
+            <li>Hechos que constan en documentos oficiales.</li>
+            <li>Comparaciones exactas entre meses, años y documentos.</li>
+            <li>Diferencias aritméticas dentro de un mismo documento.</li>
+            <li>Fechas y estado de publicación de cada archivo.</li>
+          </ul>
+        </div>
+        <div>
+          <p class="label">Qué no hace</p>
+          <ul>
+            <li>No califica la gestión de ninguna persona.</li>
+            <li>No afirma parentesco ni relaciones a partir de apellidos.</li>
+            <li>No corrige los documentos: un error del PDF aparece tal cual.</li>
+            <li>No incluye información que la municipalidad no publicó.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="siteFooter"></footer>
+
+  <script src="/common.js"></script>
+  <script src="/glosario.js"></script>
+</body>
+</html>

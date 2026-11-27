@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Presupuesto — La Información Pública</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/base.css" />
+  <link rel="stylesheet" href="/components.css" />
+  <link rel="stylesheet" href="/viz.css" />
+</head>
+<body data-page="presupuesto">
+  <header id="siteHeader"></header>
+
+  <main>
+    <div class="wrap page-intro reveal">
+      <div class="eyebrow">Numerales 07 y 08 · Presupuesto y ejecución</div>
+      <h1>¿En qué se gasta el dinero?</h1>
+      <p class="lede">La <span data-entity-name></span> aprueba un presupuesto cada año y publica cada mes cuánto lleva gastado. Aquí se ve de dónde viene el dinero, a dónde va y cuánto falta por gastar.</p>
+    </div>
+
+    <div class="band">
+      <div class="wrap steps">
+        <div class="step">
+          <div class="step-top"><span class="step-num">1.</span><strong>Se aprueba un presupuesto</strong></div>
+          <p>Es el plan de ingresos y gastos del año. Con las modificaciones que se le hacen después se llama presupuesto vigente.</p>
+        </div>
+        <div class="step">
+          <div class="step-top"><span class="step-num">2.</span><strong>Se gasta mes a mes</strong></div>
+          <p>Cuando la municipalidad recibe un bien o servicio, el gasto queda “devengado”. Esa es la medida de cuánto se ha ejecutado.</p>
+        </div>
+        <div class="step">
+          <div class="step-top"><span class="step-num">3.</span><strong>Se reparte en programas</strong></div>
+          <p>Cada quetzal pertenece a un programa, y dentro de él a una obra o actividad y a un renglón de gasto.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="band-accent">
+      <div class="wrap toolbar" style="margin-bottom:0">
+        <label>Año <select id="budgetYearSelect"></select></label>
+        <label><input type="checkbox" id="budgetExcludeEemq" /> Excluir la <a class="term" data-term="eemq" href="glosario.html">EEMQ</a> (empresa eléctrica)</label>
+      </div>
+    </div>
+
+    <div class="wrap" id="budgetEmpty" hidden>
+      <div class="notice" style="margin:30px 0">
+        <strong>Esta municipalidad todavía no tiene presupuesto procesado.</strong>
+        El portal aún no extrae sus documentos de los numerales 07 y 08. Puede consultarlos en el <a data-portal-link href="#" target="_blank" rel="noopener">portal oficial</a> o elegir otra municipalidad en la parte superior.
+      </div>
+    </div>
+
+    <div class="wrap" id="budgetContent">
+      <div class="qtabs" role="tablist" aria-label="Vistas del presupuesto">
+        <button class="qtab" role="tab" data-view="avance">¿Cuánto se ha gastado?</button>
+        <button class="qtab" role="tab" data-view="flujo">¿De dónde viene y a dónde va?</button>
+        <button class="qtab" role="tab" data-view="tipo">¿Funcionamiento o inversión?</button>
+        <button class="qtab" role="tab" data-view="programas">¿En qué programas?</button>
+        <button class="qtab" role="tab" data-view="partidas">Buscar una partida</button>
+      </div>
+
+      <section id="view-avance" class="view">
+        <h2>¿Cuánto del presupuesto se ha gastado?</h2>
+        <p class="explain">La barra compara lo gastado hasta hoy (<a class="term" data-term="devengado" href="glosario.html">devengado</a>) con el presupuesto <a class="term" data-term="vigente" href="glosario.html">vigente</a> del año. La marca señala lo ya <a class="term" data-term="pagado" href="glosario.html">pagado</a>.</p>
+        <div class="chart-card" id="budgetMeter"><div class="empty">Se cargan los datos…</div></div>
+        <div id="budgetTotals"></div>
+
+        <h2 style="margin-top:30px">¿Cómo avanza mes a mes?</h2>
+        <p class="explain">Cada mes tiene dos columnas: lo que se gastó (devengado) y lo que entró a caja (<a class="term" data-term="percibido" href="glosario.html">percibido</a>) en ese mes. La tabla repite las cifras y enlaza a los PDF.</p>
+        <div class="chart-card">
+          <div class="legend"><span><i></i>Gastado en el mes (devengado)</span><span><i class="s1"></i>Ingresos del mes (percibido)</span></div>
+          <div id="budgetMonthlyChart"></div>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Mes</th><th class="num">Vigente</th><th class="num">Gastado (devengado)</th><th class="num">Pagado</th><th class="num">Ingresos (percibido)</th><th>PDF</th></tr></thead>
+          <tbody id="budgetMonthlyBody"></tbody>
+        </table></div>
+      </section>
+
+      <section id="view-flujo" class="view">
+        <h2>¿De dónde viene el dinero y a dónde va?</h2>
+        <p class="explain">La primera gráfica pone los ingresos frente a los gastos. La segunda reparte el gasto por programa: un bloque más grande es un programa con más dinero. Haga clic en un bloque para abrir su detalle.</p>
+        <div id="budgetChartsWrap"></div>
+      </section>
+
+      <section id="view-tipo" class="view">
+        <h2>¿Cuánto es funcionamiento y cuánto es inversión?</h2>
+        <p class="explain"><a class="term" data-term="funcionamiento" href="glosario.html">Funcionamiento</a> es el gasto para operar cada día. <a class="term" data-term="inversion" href="glosario.html">Inversión</a> es el gasto en obras, proyectos y equipo. La barra reparte el presupuesto vigente entre los dos.</p>
+        <div class="chart-card" id="budgetClassSplit"></div>
+        <div class="grid-2">
+          <div>
+            <h3>Por clasificación</h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Clasificación</th><th class="num">Vigente</th><th class="num">% del total</th><th class="num">Gastado</th><th>% gastado</th></tr></thead>
+              <tbody id="budgetClassBody"></tbody>
+            </table></div>
+          </div>
+          <div>
+            <h3>Por grupo de gasto</h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Grupo</th><th class="num">Vigente</th><th class="num">% del total</th><th class="num">Gastado</th><th>% gastado</th></tr></thead>
+              <tbody id="budgetGroupBody"></tbody>
+            </table></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-programas" class="view">
+        <h2>¿En qué programas se gasta?</h2>
+        <p class="explain">Una fila por programa presupuestario. Use el botón ▶ para ver qué parte es inversión, qué obras incluye y sus renglones principales.</p>
+        <div class="toolbar">
+          <select id="budgetClassFilter" aria-label="Clasificación">
+            <option value="">Funcionamiento e inversión</option>
+            <option value="inversion">Solo inversión y proyectos</option>
+            <option value="funcionamiento">Solo funcionamiento</option>
+          </select>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Programa</th><th>Composición</th><th class="num">Vigente</th><th class="num">Gastado</th><th>% gastado</th><th>PDF</th></tr></thead>
+          <tbody id="budgetProgramsBody"></tbody>
+        </table></div>
+      </section>
+
+      <section id="view-partidas" class="view">
+        <h2>Buscar una partida</h2>
+        <p class="explain">Cada fila es una línea del reporte oficial de ejecución del último mes publicado. El filtro de clasificación de la pestaña “¿En qué programas?” también se aplica aquí.</p>
+        <div class="toolbar">
+          <select id="budgetFlowFilter" aria-label="Flujo">
+            <option value="egresos">Gastos (egresos)</option>
+            <option value="ingresos">Ingresos</option>
+          </select>
+          <select id="budgetGroupFilter" aria-label="Grupo de gasto"><option value="">Todos los grupos de gasto</option></select>
+          <input id="budgetSearchInput" type="search" placeholder="Renglón, obra, programa o descripción…" aria-label="Buscar" />
+          <button id="budgetSearchBtn" class="primary">Buscar</button>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Partida / renglón</th><th>Programa / obra</th><th>Descripción</th><th class="num">Vigente</th><th class="num">Gastado en el mes</th><th class="num">Disponible</th><th>PDF</th></tr></thead>
+          <tbody id="budgetEntriesBody"></tbody>
+        </table></div>
+        <div class="pagination">
+          <span id="budgetInfo"></span>
+          <div><button id="budgetPrev">Anterior</button> <button id="budgetNext">Siguiente</button></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="band" style="margin-top:30px">
+      <div class="wrap sources">
+        <div>
+          <p class="label">Fuentes de datos</p>
+          <ul>
+            <li><a class="term" data-term="numeral" href="glosario.html">Numeral</a> 07: presupuesto de ingresos y egresos del año.</li>
+            <li>Numeral 08: informes mensuales de ejecución presupuestaria.</li>
+            <li id="budgetSourceDocs">Documentos del último mes publicado: —</li>
+            <li><a data-portal-link href="#" target="_blank" rel="noopener">Portal oficial de la municipalidad</a>.</li>
+          </ul>
+        </div>
+        <div>
+          <p class="label">Nota</p>
+          <p>Las cifras acumuladas del año suman los meses que la municipalidad ya publicó. Un año en curso no tiene los doce meses. El presupuesto vigente cambia durante el año, por lo que el porcentaje gastado se calcula contra el último vigente publicado.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="siteFooter"></footer>
+
+  <script src="/common.js"></script>
+  <script src="/viz.js"></script>
+  <script src="/budget_summary.js"></script>
+  <script src="/budget_detail.js"></script>
+  <script src="/budget_charts.js"></script>
+  <script src="/budget_tab.js"></script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Salarios — La Información Pública</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/base.css" />
+  <link rel="stylesheet" href="/components.css" />
+  <link rel="stylesheet" href="/viz.css" />
+</head>
+<body data-page="salarios">
+  <header id="siteHeader"></header>
+
+  <main>
+    <div class="wrap page-intro reveal">
+      <div class="eyebrow">Numeral 04 · Remuneraciones</div>
+      <h1>¿Cuánto se paga en salarios?</h1>
+      <p class="lede">La <span data-entity-name></span> publica cada mes su planilla y las <a class="term" data-term="dietas" href="glosario.html">dietas</a> del Concejo. Aquí se ve el total, cómo se reparte y cuánto recibe cada persona.</p>
+    </div>
+
+    <div class="band">
+      <div class="wrap steps">
+        <div class="step">
+          <div class="step-top"><span class="step-num">1.</span><strong>Una planilla por mes</strong></div>
+          <p>Cada fila del PDF es un pago a una persona: salario base, bonos, descuentos y monto líquido.</p>
+        </div>
+        <div class="step">
+          <div class="step-top"><span class="step-num">2.</span><strong>El renglón dice el tipo de contrato</strong></div>
+          <p>011 es plaza fija, 022 es contrato temporal y 029 es pago por servicios. El código viene del propio documento.</p>
+        </div>
+        <div class="step">
+          <div class="step-top"><span class="step-num">3.</span><strong>Las sumas se revisan</strong></div>
+          <p>Si una fila no cuadra con su propio total, se marca como “no cuadra” y se enlaza al PDF para que usted lo vea.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="qtabs" role="tablist" aria-label="Vistas de salarios">
+        <button class="qtab" role="tab" data-view="total">¿Cuánto se paga cada mes?</button>
+        <button class="qtab" role="tab" data-view="tipos">¿Bajo qué tipo de contrato?</button>
+        <button class="qtab" role="tab" data-view="personas">¿Cuánto recibe cada persona?</button>
+      </div>
+
+      <section id="view-total" class="view">
+        <h2>¿Cuánto se paga cada mes?</h2>
+        <p class="explain">Cada columna es la suma de “total ingreso” de todas las filas de la planilla y de las dietas de ese mes. Haga clic en una columna para ver el detalle de ese mes.</p>
+        <div class="chart-card" id="incomeChart"><div class="empty">Se cargan los datos…</div></div>
+        <div id="incomeTotals"></div>
+      </section>
+
+      <section id="view-tipos" class="view">
+        <h2>¿Bajo qué tipo de contrato se paga?</h2>
+        <p class="explain">El <a class="term" data-term="renglon" href="glosario.html">renglón</a> indica el tipo de contratación. Los más comunes son <a class="term" data-term="011" href="glosario.html">011</a>, <a class="term" data-term="022" href="glosario.html">022</a> y <a class="term" data-term="029" href="glosario.html">029</a>. Cada barra suma los pagos de un renglón en el mes seleccionado. Haga clic en una barra para ver a las personas de ese renglón.</p>
+        <div class="toolbar">
+          <label>Mes <select class="period-select" aria-label="Mes de la planilla"></select></label>
+        </div>
+        <div id="renglonBars"><div class="empty">Se cargan los datos…</div></div>
+        <h3>Planilla y dietas del Concejo</h3>
+        <p class="explain">La planilla paga a los empleados. Las dietas pagan a los miembros del Concejo Municipal por sesión.</p>
+        <div id="typeSplit"></div>
+      </section>
+
+      <section id="view-personas" class="view">
+        <h2>¿Cuánto recibe cada persona?</h2>
+        <p class="explain">Una fila por pago, tal como aparece en el PDF. “Total ingreso” es el monto antes de descuentos y “<a class="term" data-term="liquido" href="glosario.html">líquido</a>” es lo que la persona recibe.</p>
+        <div class="toolbar">
+          <label>Mes <select class="period-select" aria-label="Mes de la planilla"></select></label>
+          <select id="remunTypeFilter" aria-label="Tipo de pago">
+            <option value="">Planilla y dietas</option>
+            <option value="planilla">Solo planilla</option>
+            <option value="dietas">Solo dietas</option>
+          </select>
+          <select id="remunRenglonFilter" aria-label="Renglón"><option value="">Todos los renglones</option></select>
+          <input id="remunSearchInput" type="search" placeholder="Nombre, cargo o dependencia…" aria-label="Buscar" />
+          <button id="remunSearchBtn" class="primary">Buscar</button>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Nombre</th><th>Tipo / renglón</th><th>Cargo / dependencia</th><th class="num">Base / dietas</th><th class="num">Total ingreso</th><th class="num">Líquido</th><th>Fuente</th></tr></thead>
+          <tbody id="remunBody"></tbody>
+        </table></div>
+        <div class="pagination">
+          <span id="remunInfo"></span>
+          <div><button id="remunPrev">Anterior</button> <button id="remunNext">Siguiente</button></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="band" style="margin-top:30px">
+      <div class="wrap sources">
+        <div>
+          <p class="label">Fuentes de datos</p>
+          <ul>
+            <li><a class="term" data-term="numeral" href="glosario.html">Numeral</a> 04 del artículo 10 del Decreto 57-2008: remuneraciones, dietas y viáticos.</li>
+            <li>Cada fila de la tabla enlaza a la página del PDF de donde salió.</li>
+            <li><a data-portal-link href="#" target="_blank" rel="noopener">Portal oficial de la municipalidad</a>.</li>
+          </ul>
+        </div>
+        <div>
+          <p class="label">Nota</p>
+          <p>Los montos son los que declara cada PDF. Una columna puede ser mucho más alta o más baja que las demás: la gráfica suma lo que contiene cada documento y no afirma la causa de la diferencia. Un pago marcado como “no cuadra” indica una diferencia aritmética dentro del documento, no su causa.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="siteFooter"></footer>
+
+  <script src="/common.js"></script>
+  <script src="/viz.js"></script>
+  <script src="/person_modal.js"></script>
+  <script src="/salarios.js"></script>
+</body>
+</html>

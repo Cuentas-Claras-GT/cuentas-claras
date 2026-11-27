@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>La Información Pública — Portal ciudadano</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/base.css" />
+  <link rel="stylesheet" href="/components.css" />
+  <link rel="stylesheet" href="/viz.css" />
+</head>
+<body data-page="home">
+  <header id="siteHeader"></header>
+
+  <main>
+    <div class="wrap page-intro reveal">
+      <div class="eyebrow">Decreto 57-2008 · Ley de Acceso a la Información Pública</div>
+      <h1>¿Qué hace su municipalidad con el dinero público?</h1>
+      <p class="lede">Este portal toma los documentos que la municipalidad publica por ley y los ordena para que cualquier persona los pueda leer, comparar y verificar.</p>
+    </div>
+
+    <div class="band">
+      <div class="wrap">
+        <p class="label">Algunos datos de <span data-entity-name></span></p>
+        <ul class="examples" id="homeExamples">
+          <li><span>Se cargan los datos…</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <section class="block">
+      <div class="wrap">
+        <p class="label">Cuatro preguntas, cuatro secciones</p>
+        <div class="cards reveal">
+          <div class="card-link">
+            <svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><circle cx="20" cy="19" r="8"/><path d="M5 47c0-9 6.5-15 15-15s15 6 15 15"/><circle cx="40" cy="22" r="6"/><path d="M39 33c7 0 12 5 12 13"/></svg>
+            <h3>¿Quién trabaja en la municipalidad?</h3>
+            <div class="card-figure" id="cardPersonal">…</div>
+            <p>Directorio de empleados, dependencias y quién entra o sale cada mes.</p>
+            <a class="button" data-href="personal.html" href="personal.html">Ver el personal</a>
+          </div>
+          <div class="card-link">
+            <svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><ellipse cx="22" cy="16" rx="14" ry="6"/><path d="M8 16v10c0 3.3 6.3 6 14 6s14-2.7 14-6V16"/><path d="M8 26v10c0 3.3 6.3 6 14 6 2 0 4-.2 5.700-.5"/><circle cx="40" cy="40" r="10"/><path d="M40 35v10M36.5 40h7"/></svg>
+            <h3>¿Cuánto se paga en salarios?</h3>
+            <div class="card-figure" id="cardSalarios">…</div>
+            <p>Planillas y dietas de cada mes, por tipo de contratación y por persona.</p>
+            <a class="button" data-href="salarios.html" href="salarios.html">Ver los salarios</a>
+          </div>
+          <div class="card-link">
+            <svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><rect x="6" y="6" width="44" height="44"/><path d="M6 30h22V6M28 30v20M28 40h22"/></svg>
+            <h3>¿En qué se gasta el dinero?</h3>
+            <div class="card-figure" id="cardPresupuesto">…</div>
+            <p>Presupuesto aprobado, lo que se gastó hasta hoy y a qué programas va.</p>
+            <a class="button" data-href="presupuesto.html" href="presupuesto.html">Ver el presupuesto</a>
+          </div>
+          <div class="card-link">
+            <svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M12 5h22l10 10v36H12z"/><path d="M34 5v10h10"/><path d="M19 33l6 6 12-13"/></svg>
+            <h3>¿Qué tan bien publica su información?</h3>
+            <div class="card-figure" id="cardTransparencia">…</div>
+            <p>Documentos revisados, fechas de publicación y datos que no cuadran.</p>
+            <a class="button" data-href="transparencia.html" href="transparencia.html">Ver la publicación</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="band">
+      <div class="wrap">
+        <p class="label">Cómo funciona este portal</p>
+        <div class="steps">
+          <div class="step">
+            <div class="step-top"><span class="step-num">1.</span><strong>La municipalidad publica un PDF</strong></div>
+            <p>La ley obliga a publicar cada mes documentos como el directorio de empleados, la planilla y la ejecución del presupuesto.</p>
+          </div>
+          <div class="step">
+            <div class="step-top"><span class="step-num">2.</span><strong>El portal lo convierte en datos</strong></div>
+            <p>Cada PDF se descarga, se guarda con su huella digital y sus filas se pasan a tablas que se pueden buscar y sumar.</p>
+          </div>
+          <div class="step">
+            <div class="step-top"><span class="step-num">3.</span><strong>Cada cifra enlaza a su fuente</strong></div>
+            <p>Junto a cada dato hay un enlace al PDF oficial y a la página exacta. Usted puede comprobar todo lo que ve aquí.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="block">
+      <div class="wrap sources">
+        <div>
+          <p class="label">Fuentes de datos</p>
+          <ul>
+            <li>Portal oficial de acceso a la información de la municipalidad: <a data-portal-link href="#" target="_blank" rel="noopener">abrir el portal oficial</a>.</li>
+            <li><a class="term" data-term="numeral" href="glosario.html">Numerales</a> 03, 04, 07 y 08 del artículo 10 del Decreto 57-2008.</li>
+          </ul>
+        </div>
+        <div>
+          <p class="label">Nota</p>
+          <p>El portal muestra lo que dicen los documentos oficiales. No afirma causas ni intenciones. Si un PDF tiene un error, el dato aparece aquí con ese error y con el enlace para verificarlo.</p>
+          <p><a data-href="glosario.html" href="glosario.html">¿Qué significa cada término y cómo se hizo?</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="siteFooter"></footer>
+
+  <script src="/common.js"></script>
+  <script src="/viz.js"></script>
+  <script src="/home.js"></script>
+</body>
+</html>

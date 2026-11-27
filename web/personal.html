@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Personal — La Información Pública</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/base.css" />
+  <link rel="stylesheet" href="/components.css" />
+  <link rel="stylesheet" href="/viz.css" />
+</head>
+<body data-page="personal">
+  <header id="siteHeader"></header>
+
+  <main>
+    <div class="wrap page-intro reveal">
+      <div class="eyebrow">Numeral 03 · Directorio de empleados</div>
+      <h1>¿Quién trabaja en la municipalidad?</h1>
+      <p class="lede">Cada mes la <span data-entity-name></span> publica la lista de sus empleados. Aquí se ve cuántos son, dónde trabajan y quién entra o sale.</p>
+    </div>
+
+    <div class="band">
+      <div class="wrap steps">
+        <div class="step">
+          <div class="step-top"><span class="step-num">1.</span><strong>Una lista por mes</strong></div>
+          <p>El directorio es un PDF mensual con nombre, cargo y dependencia de cada persona.</p>
+        </div>
+        <div class="step">
+          <div class="step-top"><span class="step-num">2.</span><strong>Los meses se comparan</strong></div>
+          <p>Si un nombre aparece en un mes y no en otro, se cuenta como un ingreso o una salida del directorio.</p>
+        </div>
+        <div class="step">
+          <div class="step-top"><span class="step-num">3.</span><strong>Cada nombre abre su ficha</strong></div>
+          <p>Haga clic en un nombre para ver sus cargos y pagos, cada uno con enlace al PDF oficial.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="qtabs" role="tablist" aria-label="Vistas del personal">
+        <button class="qtab" role="tab" data-view="cuantos">¿Cuántas personas son?</button>
+        <button class="qtab" role="tab" data-view="dependencias">¿En qué dependencias trabajan?</button>
+        <button class="qtab" role="tab" data-view="cambios">¿Quién entró y quién salió?</button>
+        <button class="qtab" role="tab" data-view="directorio">Buscar a una persona</button>
+      </div>
+
+      <section id="view-cuantos" class="view">
+        <h2>¿Cuántas personas aparecen en el directorio cada mes?</h2>
+        <p class="explain">Cada columna es un mes. La altura es el número de personas en el directorio publicado ese mes. Haga clic en una columna para ver ese mes en las otras pestañas.</p>
+        <div class="chart-card" id="headcountChart"><div class="empty">Se cargan los datos…</div></div>
+        <div id="headcountTotals"></div>
+      </section>
+
+      <section id="view-dependencias" class="view">
+        <h2>¿En qué dependencias trabajan?</h2>
+        <p class="explain">Número de personas por dependencia en el mes seleccionado, según el texto del directorio. Haga clic en una barra para ver sus empleados.</p>
+        <div class="toolbar">
+          <label>Mes <select class="period-select" aria-label="Mes del directorio"></select></label>
+        </div>
+        <div id="orgBars"><div class="empty">Se cargan los datos…</div></div>
+        <div class="pagination"><span id="orgInfo"></span><button id="orgToggle">Ver todas las dependencias</button></div>
+      </section>
+
+      <section id="view-cambios" class="view">
+        <h2>¿Quién entró y quién salió entre dos meses?</h2>
+        <p class="explain">Se comparan los nombres de dos directorios. Una persona cuenta como ingreso si no estaba en el mes inicial, y como salida si no está en el mes final. Un nombre escrito de forma distinta en el PDF puede contar como persona distinta.</p>
+        <div class="toolbar">
+          <label>Mes inicial <select id="fromPeriodSelect"></select></label>
+          <label>Mes final <select id="toPeriodSelect"></select></label>
+          <button id="compareBtn" class="primary">Comparar</button>
+        </div>
+        <div id="turnoverVisual"></div>
+        <div class="grid-2">
+          <div>
+            <h3>Ingresos: no estaban en el mes inicial</h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Nombre</th><th>Cargo / dependencia</th><th>PDF</th></tr></thead>
+              <tbody id="enteredBody"></tbody>
+            </table></div>
+            <div class="muted-sm" id="enteredNote"></div>
+          </div>
+          <div>
+            <h3>Salidas: no están en el mes final</h3>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Nombre</th><th>Último cargo / dependencia</th><th>PDF</th></tr></thead>
+              <tbody id="exitedBody"></tbody>
+            </table></div>
+            <div class="muted-sm" id="exitedNote"></div>
+          </div>
+        </div>
+        <h3>Cambios de cargo o de dependencia</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Nombre</th><th>Antes</th><th>Después</th><th>PDF</th></tr></thead>
+          <tbody id="changedBody"></tbody>
+        </table></div>
+        <div class="muted-sm" id="changedNote"></div>
+      </section>
+
+      <section id="view-directorio" class="view">
+        <h2>Buscar a una persona en el directorio</h2>
+        <p class="explain">Lista completa del mes seleccionado, tal como aparece en el PDF. La columna “Fuente” abre la página exacta del documento oficial.</p>
+        <div class="toolbar">
+          <label>Mes <select class="period-select" aria-label="Mes del directorio"></select></label>
+          <select id="orgFilter" aria-label="Dependencia"><option value="">Todas las dependencias</option></select>
+          <input id="searchInput" type="search" placeholder="Nombre, cargo o dependencia…" aria-label="Buscar" />
+          <button id="searchBtn" class="primary">Buscar</button>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>No.</th><th>Nombre</th><th>Cargo</th><th>Dependencia</th><th>Contacto</th><th>Fuente</th></tr></thead>
+          <tbody id="employeesBody"></tbody>
+        </table></div>
+        <div class="pagination">
+          <span id="empInfo"></span>
+          <div><button id="empPrev">Anterior</button> <button id="empNext">Siguiente</button></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="band" style="margin-top:30px">
+      <div class="wrap sources">
+        <div>
+          <p class="label">Fuentes de datos</p>
+          <ul>
+            <li><a class="term" data-term="numeral" href="glosario.html">Numeral</a> 03 del artículo 10 del Decreto 57-2008: directorio de empleados y servidores públicos.</li>
+            <li id="sourcePeriodDoc">Documento del mes seleccionado: —</li>
+            <li><a data-portal-link href="#" target="_blank" rel="noopener">Portal oficial de la municipalidad</a>.</li>
+          </ul>
+        </div>
+        <div>
+          <p class="label">Nota</p>
+          <p>Los datos incluyen solo a quien aparece en el directorio publicado. Los nombres se comparan sin tildes y en mayúsculas. Una coincidencia de apellidos no indica parentesco y el portal no lo afirma.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="siteFooter"></footer>
+
+  <script src="/common.js"></script>
+  <script src="/viz.js"></script>
+  <script src="/person_modal.js"></script>
+  <script src="/personal.js"></script>
+</body>
+</html>
