@@ -3,12 +3,24 @@
 from __future__ import annotations
 
 import hashlib
+import uuid
 from pathlib import Path
 from urllib.parse import urlparse
 
 import requests
+from requests.adapters import HTTPAdapter
 
 from src.domain.models import DiscoveredDocument, DownloadedDocument
+
+
+def create_pooled_session(user_agent: str, pool_size: int = 20) -> requests.Session:
+    """Crea una sesión HTTP con pool de conexiones reutilizables (keep-alive)."""
+    session = requests.Session()
+    adapter = HTTPAdapter(pool_connections=pool_size, pool_maxsize=pool_size)
+    session.mount("http://", adapter)
+    session.mount("https://", adapter)
+    session.headers.update({"User-Agent": user_agent})
+    return session
 
 
 def compute_sha256(file_path: Path) -> str:
@@ -44,7 +56,7 @@ def download_http_document(
     http_status = resp.status_code
     resp.raise_for_status()
 
-    tmp_path = dest_path.with_suffix(f"{dest_path.suffix}.tmp")
+    tmp_path = dest_path.with_name(f"{dest_path.name}.{uuid.uuid4().hex[:8]}.tmp")
     tmp_path.write_bytes(resp.content)
     tmp_path.replace(dest_path)
 

@@ -55,12 +55,17 @@ class SicoinHeader:
 
 def extract_pdf_pages(pdf_path: Path) -> list[str]:
     """Extrae texto con layout preservado página por página usando `pdftotext`."""
-    proc = subprocess.run(
-        ["pdftotext", "-layout", str(pdf_path), "-"],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
+    if pdf_path.suffix.lower() != ".pdf" or not pdf_path.exists():
+        return []
+    try:
+        proc = subprocess.run(
+            ["pdftotext", "-layout", str(pdf_path), "-"],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+    except subprocess.CalledProcessError:
+        return []
     pages = proc.stdout.split("\f")
     if pages and not pages[-1].strip():
         pages.pop()

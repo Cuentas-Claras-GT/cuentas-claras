@@ -47,11 +47,17 @@ def sync_entity(
     parse_07 = parse_numeral_07(entity_id=entity.entity_id, db_path=db_path)
     parse_08 = parse_numeral_08(entity_id=entity.entity_id, db_path=db_path)
 
-    conn = init_db(db_path)
-    reconcile = reconcile_people(conn, entity.entity_id)
-    conn.close()
-
-    audit = run_audit(entity_id=entity.entity_id, db_path=db_path)
+    total_parsed = sum(
+        int(stats.get("parsed", 0)) for stats in (parse_03, parse_04, parse_07, parse_08)
+    )
+    if total_parsed > 0:
+        conn = init_db(db_path)
+        reconcile: dict[str, int] = reconcile_people(conn, entity.entity_id)
+        conn.close()
+        audit: dict[str, int] = run_audit(entity_id=entity.entity_id, db_path=db_path)
+    else:
+        reconcile = {"skipped": 1}
+        audit = {"skipped": 1}
     return {
         "entity_id": entity.entity_id,
         "crawl": crawl_stats,

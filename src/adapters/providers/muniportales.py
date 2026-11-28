@@ -11,7 +11,7 @@ from urllib.parse import urljoin, urlparse
 import requests
 from bs4 import BeautifulSoup
 
-from src.adapters.providers.http_downloader import download_http_document
+from src.adapters.providers.http_downloader import create_pooled_session, download_http_document
 from src.domain.models import (
     DiscoveredDocument,
     DownloadedDocument,
@@ -157,9 +157,8 @@ class MuniportalesDocumentProvider:
     """Implementación de `DocumentProvider` para muniportales.org."""
 
     def __init__(self, session: requests.Session | None = None) -> None:
-        self._session = session or requests.Session()
-        self._session.headers.setdefault(
-            "User-Agent", "LaInformacionPublica/0.1 (auditoria-ciudadana)"
+        self._session = session or create_pooled_session(
+            "LaInformacionPublica/0.1 (auditoria-ciudadana)"
         )
 
     @property

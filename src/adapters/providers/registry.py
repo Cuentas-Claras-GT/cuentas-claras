@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from src.adapters.providers.joomla_dropfiles import JoomlaDropfilesDocumentProvider
 from src.adapters.providers.muniportales import (
     MuniportalesDiscoveryProvider,
     MuniportalesDocumentProvider,
@@ -58,6 +59,7 @@ def create_default_registry() -> InMemoryProviderRegistry:
     registry = InMemoryProviderRegistry()
     registry.register_document_provider(MuniportalesDocumentProvider())
     registry.register_discovery_provider(MuniportalesDiscoveryProvider())
+    registry.register_document_provider(JoomlaDropfilesDocumentProvider())
     registry.register_document_provider(TransparenciaMunicipalDocumentProvider())
     registry.register_discovery_provider(TransparenciaMunicipalDiscoveryProvider())
     return registry

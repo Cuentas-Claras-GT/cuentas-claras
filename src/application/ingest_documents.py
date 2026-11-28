@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-from src.domain.models import DiscoveredDocument, IngestionStats, PublicEntity
+from src.domain.models import DiscoveredDocument, DownloadedDocument, IngestionStats, PublicEntity
 from src.domain.ports import DocumentRepository, ProviderRegistry
 
 
@@ -38,10 +39,18 @@ class IngestDocumentsUseCase:
         provider_registry: ProviderRegistry,
         document_repo: DocumentRepository,
         raw_dir: Path,
+        download_workers: int = 8,
     ) -> None:
         self._registry = provider_registry
         self._document_repo = document_repo
         self._raw_dir = raw_dir
+        self._download_workers = max(1, download_workers)
+
+    def _dest_dir_for(self, doc: DiscoveredDocument) -> Path:
+        dest_dir = self._raw_dir / doc.entity_id / doc.numeral
+        if doc.doc_category:
+            dest_dir = dest_dir / doc.doc_category
+        return dest_dir / str(doc.year)
 
     def execute(
         self,
@@ -64,14 +73,32 @@ class IngestDocumentsUseCase:
         )
         selected = select_documents_with_limit(discovered, limit)
 
-        counts = {"inserted": 0, "updated": 0, "unchanged": 0}
-        for doc in selected:
-            dest_dir = self._raw_dir / doc.entity_id / doc.numeral
-            if doc.doc_category:
-                dest_dir = dest_dir / doc.doc_category
-            dest_dir = dest_dir / str(doc.year)
+        # Descarga paralela (I/O-bound) y escritura secuencial en un único escritor SQLite.
+        downloaded: list[DownloadedDocument] = []
+        if len(selected) <= 1 or self._download_workers == 1:
+            for doc in selected:
+                downloaded.append(
+                    provider.download_document(
+                        doc, dest_dir=self._dest_dir_for(doc), force=force_download
+                    )
+                )
+        else:
+            max_workers = min(self._download_workers, len(selected))
+            with ThreadPoolExecutor(max_workers=max_workers) as pool:
+                futures = [
+                    pool.submit(
+                        provider.download_document,
+                        doc,
+                        self._dest_dir_for(doc),
+                        force_download,
+                    )
+                    for doc in selected
+                ]
+                for future in as_completed(futures):
+                    downloaded.append(future.result())
 
-            evidence = provider.download_document(doc, dest_dir=dest_dir, force=force_download)
+        counts = {"inserted": 0, "updated": 0, "unchanged": 0}
+        for evidence in downloaded:
             outcome = self._document_repo.upsert_document(evidence)
             counts[outcome] += 1
 
