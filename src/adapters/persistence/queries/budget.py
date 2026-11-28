@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 
-from src.queries_budget_detail import (
+from src.adapters.persistence.queries.budget_detail import (
     EXPENSE_GROUP_LABELS,
     eemq_filter_sql,
     query_income_groups,

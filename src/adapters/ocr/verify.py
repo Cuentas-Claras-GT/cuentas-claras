@@ -13,8 +13,8 @@ from pathlib import Path
 import pypdfium2 as pdfium
 import requests
 
-from src.config import DB_PATH
-from src.db import init_db
+from src.adapters.persistence.db import init_db
+from src.domain.settings import DB_PATH
 
 DECISIONS_URL = "https://generativelanguage.googleapis.com/v1beta/decisions"
 DEFAULT_DECISION_MODEL = "gemini-decision-1"

@@ -9,20 +9,20 @@ from pathlib import Path
 
 import pdfplumber
 
-from src.config import DB_PATH
-from src.db import (
+from src.adapters.persistence.db import (
     get_or_create_org_unit,
     get_or_create_person,
     init_db,
     refresh_people_periods,
 )
-from src.normalize import (
+from src.domain.normalize import (
     clean_whitespace,
     is_valid_person_name,
     normalize_person_name,
     normalize_text,
     parse_period_text,
 )
+from src.domain.settings import DB_PATH
 
 _PERIOD_LINE_RE = re.compile(r"CORRESPONDE AL MES DE:\s*(.+)", re.IGNORECASE)
 _UPDATED_LINE_RE = re.compile(r"FECHA DE ACTUALIZACI[OÓ]N:\s*(.+)", re.IGNORECASE)

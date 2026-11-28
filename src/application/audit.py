@@ -8,9 +8,9 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
-from src.config import DB_PATH
-from src.db import init_db
-from src.queries import detect_discrepancy
+from src.adapters.persistence.db import init_db
+from src.adapters.persistence.queries.core import detect_discrepancy
+from src.domain.settings import DB_PATH
 
 TOLERANCE_GTQ = 1.0
 

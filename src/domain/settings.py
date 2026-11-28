@@ -2,41 +2,34 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+from src.domain.models import PublicEntity
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 DATA_DIR = PROJECT_ROOT / "data"
 RAW_DIR = DATA_DIR / "raw"
 DB_PATH = DATA_DIR / "laip.db"
 WEB_DIR = PROJECT_ROOT / "web"
 
-
-@dataclass(frozen=True)
-class EntityConfig:
-    """Configuración de una entidad pública sujeta a LAIP."""
-
-    entity_id: str
-    name: str
-    country: str
-    portal_url: str
-    muniportales_slug: str
-    base_url: str
+# Alias de compatibilidad hacia atrás; preferir `PublicEntity` en código nuevo.
+EntityConfig = PublicEntity
 
 
-ENTITIES: dict[str, EntityConfig] = {
-    "gt-muni-quetzaltenango": EntityConfig(
+ENTITIES: dict[str, PublicEntity] = {
+    "gt-muni-quetzaltenango": PublicEntity(
         entity_id="gt-muni-quetzaltenango",
         name="Municipalidad de Quetzaltenango",
         country="GT",
         portal_url="https://munixela.laip.gt/",
-        muniportales_slug="quetzaltenango",
+        provider_id="muniportales",
+        provider_key="quetzaltenango",
         base_url="https://muniportales.org/quetzaltenango/decreto-57-2008/",
     ),
 }
 
 
-def get_entity(entity_id: str) -> EntityConfig:
+def get_entity(entity_id: str) -> PublicEntity:
     """Devuelve la configuración de una entidad registrada."""
     if entity_id not in ENTITIES:
         known = ", ".join(sorted(ENTITIES))

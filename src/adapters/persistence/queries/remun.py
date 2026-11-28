@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import sqlite3
 
-from src.config import get_renglon_label
-from src.normalize import normalize_text
+from src.domain.normalize import normalize_text
+from src.domain.settings import get_renglon_label
 
 
 def _resolve_default_remun_period(conn: sqlite3.Connection, entity_id: str) -> str | None:

@@ -7,14 +7,19 @@ from pathlib import Path
 
 import requests
 
-from src.audit import run_audit
-from src.config import DB_PATH, EntityConfig
-from src.crawler import crawl_entity_numeral
-from src.db import init_db, list_entity_configs, load_entity_config, reconcile_people
-from src.parsers.numeral_03 import parse_pending_documents as parse_numeral_03
-from src.parsers.numeral_04 import parse_pending_documents as parse_numeral_04
-from src.parsers.numeral_07 import parse_pending_documents as parse_numeral_07
-from src.parsers.numeral_08 import parse_pending_documents as parse_numeral_08
+from src.adapters.cli.crawler import crawl_entity_numeral
+from src.adapters.parsers.numeral_03 import parse_pending_documents as parse_numeral_03
+from src.adapters.parsers.numeral_04 import parse_pending_documents as parse_numeral_04
+from src.adapters.parsers.numeral_07 import parse_pending_documents as parse_numeral_07
+from src.adapters.parsers.numeral_08 import parse_pending_documents as parse_numeral_08
+from src.adapters.persistence.db import (
+    init_db,
+    list_entity_configs,
+    load_entity_config,
+    reconcile_people,
+)
+from src.application.audit import run_audit
+from src.domain.settings import DB_PATH, EntityConfig
 
 
 def sync_entity(

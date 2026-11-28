@@ -15,14 +15,14 @@ from pathlib import Path
 import pypdfium2 as pdfium
 import requests
 
-from src.config import DB_PATH
-from src.db import (
+from src.adapters.ocr.prompts import PROMPT_03_PAGE, PROMPT_04_PAGE
+from src.adapters.persistence.db import (
     get_or_create_org_unit,
     get_or_create_person,
     init_db,
     refresh_people_periods,
 )
-from src.normalize import (
+from src.domain.normalize import (
     clean_whitespace,
     is_valid_person_name,
     normalize_person_name,
@@ -31,7 +31,7 @@ from src.normalize import (
     parse_gtq_amount,
     parse_period_text,
 )
-from src.ocr_prompts import PROMPT_03_PAGE, PROMPT_04_PAGE
+from src.domain.settings import DB_PATH
 
 DEFAULT_MODEL = os.environ.get("GEMINI_OCR_MODEL", "gemini-2.5-flash")
 API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"

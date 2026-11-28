@@ -6,9 +6,11 @@ import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
 
-from src.config import DB_PATH, ENTITIES, EntityConfig
-from src.db_schema import SCHEMA_SQL
-from src.normalize import is_valid_person_name, normalize_person_name, normalize_text
+from src.adapters.persistence.schema import SCHEMA_SQL
+from src.adapters.persistence.sqlite_repository import SqliteEntityRepository
+from src.domain.models import PublicEntity
+from src.domain.normalize import is_valid_person_name, normalize_person_name, normalize_text
+from src.domain.settings import DB_PATH, ENTITIES
 
 
 def get_connection(db_path: Path = DB_PATH) -> sqlite3.Connection:
@@ -28,27 +30,48 @@ def sync_entities(conn: sqlite3.Connection) -> None:
         upsert_entity(conn, entity, now)
 
 
-def upsert_entity(conn: sqlite3.Connection, entity: EntityConfig, timestamp: str) -> None:
+def upsert_entity(conn: sqlite3.Connection, entity: PublicEntity, timestamp: str) -> None:
     """Inserta o actualiza una entidad pública en la tabla `entities`."""
-    conn.execute(
-        """
-        INSERT INTO entities (id, name, country, portal_url, muniportales_slug, created_at)
-        VALUES (?, ?, ?, ?, ?, ?)
-        ON CONFLICT(id) DO UPDATE SET
-            name = excluded.name,
-            country = excluded.country,
-            portal_url = excluded.portal_url,
-            muniportales_slug = excluded.muniportales_slug
-        """,
-        (
-            entity.entity_id,
-            entity.name,
-            entity.country,
-            entity.portal_url,
-            entity.muniportales_slug,
-            timestamp,
-        ),
-    )
+    SqliteEntityRepository(conn).upsert_entity(entity, timestamp)
+
+
+def _migrate_schema(conn: sqlite3.Connection) -> None:
+    """Aplica migraciones idempotentes sobre bases SQLite existentes."""
+    entity_cols = {str(r["name"]) for r in conn.execute("PRAGMA table_info(entities)").fetchall()}
+    if "provider_id" not in entity_cols:
+        conn.execute(
+            "ALTER TABLE entities ADD COLUMN provider_id TEXT NOT NULL DEFAULT 'muniportales';"
+        )
+    if "provider_key" not in entity_cols:
+        conn.execute("ALTER TABLE entities ADD COLUMN provider_key TEXT NOT NULL DEFAULT '';")
+        conn.execute(
+            "UPDATE entities SET provider_key = muniportales_slug WHERE provider_key = '';"
+        )
+    if "base_url" not in entity_cols:
+        conn.execute("ALTER TABLE entities ADD COLUMN base_url TEXT NOT NULL DEFAULT '';")
+        conn.execute(
+            "UPDATE entities SET base_url = 'https://muniportales.org/' || provider_key "
+            "|| '/decreto-57-2008/' WHERE base_url = '' AND provider_id = 'muniportales';"
+        )
+
+    doc_cols = {str(r["name"]) for r in conn.execute("PRAGMA table_info(documents)").fetchall()}
+    if "provider_id" not in doc_cols:
+        conn.execute(
+            "ALTER TABLE documents ADD COLUMN provider_id TEXT NOT NULL DEFAULT 'muniportales';"
+        )
+    if "doc_category" not in doc_cols:
+        conn.execute("ALTER TABLE documents ADD COLUMN doc_category TEXT NOT NULL DEFAULT '';")
+
+    audit_cols = {
+        str(r["name"]) for r in conn.execute("PRAGMA table_info(audit_findings)").fetchall()
+    }
+    if "verification_status" not in audit_cols:
+        conn.execute(
+            "ALTER TABLE audit_findings "
+            "ADD COLUMN verification_status TEXT NOT NULL DEFAULT 'unverified';"
+        )
+    if "verification_score" not in audit_cols:
+        conn.execute("ALTER TABLE audit_findings ADD COLUMN verification_score REAL;")
 
 
 def init_db(db_path: Path = DB_PATH) -> sqlite3.Connection:
@@ -60,19 +83,7 @@ def init_db(db_path: Path = DB_PATH) -> sqlite3.Connection:
     if cols and "entry_index" not in cols:
         conn.execute("DROP TABLE remuneration_entries;")
     conn.executescript(SCHEMA_SQL)
-    doc_cols = {str(r["name"]) for r in conn.execute("PRAGMA table_info(documents)").fetchall()}
-    if "doc_category" not in doc_cols:
-        conn.execute("ALTER TABLE documents ADD COLUMN doc_category TEXT NOT NULL DEFAULT '';")
-    audit_cols = {
-        str(r["name"]) for r in conn.execute("PRAGMA table_info(audit_findings)").fetchall()
-    }
-    if "verification_status" not in audit_cols:
-        conn.execute(
-            "ALTER TABLE audit_findings "
-            "ADD COLUMN verification_status TEXT NOT NULL DEFAULT 'unverified';"
-        )
-    if "verification_score" not in audit_cols:
-        conn.execute("ALTER TABLE audit_findings ADD COLUMN verification_score REAL;")
+    _migrate_schema(conn)
     sync_entities(conn)
     conn.commit()
     return conn
@@ -208,35 +219,13 @@ def reconcile_people(conn: sqlite3.Connection, entity_id: str) -> dict[str, int]
     }
 
 
-def _row_to_entity_config(row: sqlite3.Row) -> EntityConfig:
-    slug = str(row["muniportales_slug"])
-    return EntityConfig(
-        entity_id=str(row["id"]),
-        name=str(row["name"]),
-        country=str(row["country"]),
-        portal_url=str(row["portal_url"]),
-        muniportales_slug=slug,
-        base_url=f"https://muniportales.org/{slug}/decreto-57-2008/",
-    )
-
-
-def load_entity_config(conn: sqlite3.Connection, entity_id: str) -> EntityConfig:
+def load_entity_config(conn: sqlite3.Connection, entity_id: str) -> PublicEntity:
     """Obtiene la configuración de una entidad desde memoria o SQLite."""
     if entity_id in ENTITIES:
         return ENTITIES[entity_id]
-    row = conn.execute(
-        "SELECT id, name, country, portal_url, muniportales_slug FROM entities WHERE id = ?",
-        (entity_id,),
-    ).fetchone()
-    if row is None:
-        msg = f"Entidad no registrada en SQLite: {entity_id!r}"
-        raise KeyError(msg)
-    return _row_to_entity_config(row)
+    return SqliteEntityRepository(conn).get_entity(entity_id)
 
 
-def list_entity_configs(conn: sqlite3.Connection) -> list[EntityConfig]:
+def list_entity_configs(conn: sqlite3.Connection) -> list[PublicEntity]:
     """Lista todas las entidades registradas en SQLite."""
-    rows = conn.execute(
-        "SELECT id, name, country, portal_url, muniportales_slug FROM entities ORDER BY id"
-    ).fetchall()
-    return [_row_to_entity_config(row) for row in rows]
+    return SqliteEntityRepository(conn).list_entities()

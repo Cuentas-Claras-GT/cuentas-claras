@@ -8,13 +8,17 @@ CREATE TABLE IF NOT EXISTS entities (
     name TEXT NOT NULL,
     country TEXT NOT NULL,
     portal_url TEXT NOT NULL,
-    muniportales_slug TEXT NOT NULL,
+    muniportales_slug TEXT NOT NULL DEFAULT '',
+    provider_id TEXT NOT NULL DEFAULT 'muniportales',
+    provider_key TEXT NOT NULL DEFAULT '',
+    base_url TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS documents (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     entity_id TEXT NOT NULL REFERENCES entities(id),
+    provider_id TEXT NOT NULL DEFAULT 'muniportales',
     numeral TEXT NOT NULL,
     doc_category TEXT NOT NULL DEFAULT '',
     year INTEGER NOT NULL,

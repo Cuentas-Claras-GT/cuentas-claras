@@ -5,7 +5,7 @@ from __future__ import annotations
 import sqlite3
 from typing import TypedDict
 
-from src.normalize import normalize_text, parse_period_text
+from src.domain.normalize import normalize_text, parse_period_text
 
 
 class PeriodStat(TypedDict):

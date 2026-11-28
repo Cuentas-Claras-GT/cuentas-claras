@@ -8,10 +8,7 @@ import sqlite3
 from dataclasses import dataclass
 from pathlib import Path
 
-from src.config import DB_PATH
-from src.db import init_db
-from src.normalize import clean_whitespace
-from src.parsers.sicoin_common import (
+from src.adapters.parsers.sicoin_common import (
     SicoinHeader,
     classify_spending,
     clear_document_budget_data,
@@ -21,6 +18,9 @@ from src.parsers.sicoin_common import (
     parse_amounts_tail,
     record_budget_finding,
 )
+from src.adapters.persistence.db import init_db
+from src.domain.normalize import clean_whitespace
+from src.domain.settings import DB_PATH
 
 TOLERANCE_GTQ = 1.0
 _LEAF_EXEC_EXP_RE = re.compile(r"^\s{0,3}(\d{3})\s+(\d{2}-\d{4}-\d{4})\s+(.+)$")
@@ -324,7 +324,7 @@ def parse_document_08(
     doc_row: sqlite3.Row,
 ) -> tuple[str, int]:
     """Procesa un documento del Numeral 08 (y delega si el portal publicó formulación)."""
-    from src.parsers.numeral_07 import persist_formulation_document
+    from src.adapters.parsers.numeral_07 import persist_formulation_document
 
     doc_id = int(doc_row["id"])
     entity_id = str(doc_row["entity_id"])

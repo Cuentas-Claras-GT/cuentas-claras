@@ -9,9 +9,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from src.config import DB_PATH, WEB_DIR
-from src.db import init_db
-from src.queries import (
+from src.adapters.persistence.db import init_db
+from src.adapters.persistence.queries.audit import query_audit_findings
+from src.adapters.persistence.queries.budget import query_budget_overview
+from src.adapters.persistence.queries.budget_detail import (
+    query_budget_entries,
+    query_budget_program_detail,
+)
+from src.adapters.persistence.queries.core import (
     query_documents,
     query_employees,
     query_entities,
@@ -19,14 +24,12 @@ from src.queries import (
     query_summary,
     query_turnover,
 )
-from src.queries_audit import query_audit_findings
-from src.queries_budget import query_budget_overview
-from src.queries_budget_detail import query_budget_entries, query_budget_program_detail
-from src.queries_remun import (
+from src.adapters.persistence.queries.remun import (
     query_person_profile,
     query_remuneration_summary,
     query_remunerations,
 )
+from src.domain.settings import DB_PATH, WEB_DIR
 
 CONTENT_TYPES: dict[str, str] = {
     ".html": "text/html; charset=utf-8",

@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
-from src.normalize import clean_whitespace, normalize_text, parse_gtq_amount
+from src.domain.normalize import clean_whitespace, normalize_text, parse_gtq_amount
 
 _EXERCISE_RE = re.compile(r"EJERCICIO:\s*(\d{4})")
 _DATE_RANGE_RE = re.compile(
