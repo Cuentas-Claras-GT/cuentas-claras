@@ -105,8 +105,8 @@ def classify_portal_html(html: str, final_url: str) -> tuple[str, str]:
     low = html.lower()
     clean_url = final_url.rstrip("/") + "/"
     if "muniportales.org" in low or "decreto-57-2008" in low:
-        host = urlparse(clean_url).netloc.lower()
-        slug = host.split(".")[0].removeprefix("www.").removeprefix("muni")
+        host = urlparse(clean_url).netloc.lower().removeprefix("www.")
+        slug = host.split(".")[0].removeprefix("muni")
         if slug == "xela":
             slug = "quetzaltenango"
         return (MUNIPORTALES_PROVIDER_ID, f"https://muniportales.org/{slug}/decreto-57-2008/")

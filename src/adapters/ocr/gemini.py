@@ -1,4 +1,4 @@
-"""Extracción OCR/multimodal página por página con Gemini (`gemini-2.5-flash`)."""
+"""Extracción OCR/multimodal página por página con Gemini (`gemini-3.5-flash-lite`)."""
 
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ import pypdfium2 as pdfium
 import requests
 
 from src.adapters.ocr.prompts import PROMPT_03_PAGE, PROMPT_04_PAGE
+from src.adapters.ocr.usage import PageUsage, extract_usage_metadata, record_page_usage
 from src.adapters.persistence.db import (
     get_or_create_org_unit,
     get_or_create_person,
@@ -31,11 +32,11 @@ from src.domain.normalize import (
     parse_gtq_amount,
     parse_period_text,
 )
-from src.domain.settings import DB_PATH
+from src.domain.settings import DB_PATH, load_dotenv_if_present
 
-DEFAULT_MODEL = os.environ.get("GEMINI_OCR_MODEL", "gemini-2.5-flash")
+DEFAULT_MODEL = os.environ.get("GEMINI_OCR_MODEL", "gemini-3.5-flash-lite")
 API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
-RENDER_DPI = 200
+RENDER_DPI = 150
 RETRY_BACKOFF_SECONDS = (5, 15, 30)
 _PERIOD_RE = re.compile(r"^\d{4}-\d{2}$")
 
@@ -87,16 +88,16 @@ def _resolve_period(
 
 
 def render_pdf_pages_png(pdf_path: Path, dpi: int = RENDER_DPI) -> list[bytes]:
-    """Renderiza cada página de un PDF a PNG a `dpi` DPI."""
+    """Renderiza cada página de un PDF a JPEG a `dpi` DPI."""
     pdf = pdfium.PdfDocument(pdf_path)
     scale = dpi / 72.0
     images: list[bytes] = []
     try:
         for idx in range(len(pdf)):
             bitmap = pdf[idx].render(scale=scale)
-            pil_img = bitmap.to_pil()
+            pil_img = bitmap.to_pil().convert("RGB")
             buf = io.BytesIO()
-            pil_img.save(buf, format="PNG")
+            pil_img.save(buf, format="JPEG", quality=85)
             images.append(buf.getvalue())
     finally:
         pdf.close()
@@ -109,7 +110,7 @@ def call_gemini_image(
     numeral: str,
     model: str,
     api_key: str,
-) -> dict[str, object]:
+) -> tuple[dict[str, object], PageUsage]:
     """Envía una imagen PNG de una página a Gemini con reintentos ante 429/503."""
     template = PROMPT_03_PAGE if numeral == "03" else PROMPT_04_PAGE
     prompt = template.format(page_number=page_number)
@@ -119,7 +120,7 @@ def call_gemini_image(
                 "parts": [
                     {
                         "inline_data": {
-                            "mime_type": "image/png",
+                            "mime_type": "image/jpeg",
                             "data": base64.b64encode(png_bytes).decode("ascii"),
                         }
                     },
@@ -131,6 +132,7 @@ def call_gemini_image(
             "temperature": 0,
             "responseMimeType": "application/json",
             "maxOutputTokens": 32768,
+            "thinkingConfig": {"thinkingLevel": "low"},
         },
     }
 
@@ -139,7 +141,7 @@ def call_gemini_image(
 
     resp: requests.Response | None = None
     for attempt in range(len(RETRY_BACKOFF_SECONDS) + 1):
-        resp = requests.post(url, headers=headers, json=payload, timeout=120)
+        resp = requests.post(url, headers=headers, json=payload, timeout=180)
         if resp.status_code not in {429, 503} or attempt == len(RETRY_BACKOFF_SECONDS):
             break
         time.sleep(RETRY_BACKOFF_SECONDS[attempt])
@@ -170,7 +172,8 @@ def call_gemini_image(
     if not isinstance(parsed, dict):
         msg = f"JSON devuelto en página {page_number} no es un objeto"
         raise ValueError(msg)
-    return parsed
+    usage = extract_usage_metadata(body if isinstance(body, dict) else {}, model)
+    return (parsed, usage)
 
 
 def _save_numeral_03_rows(
@@ -313,7 +316,7 @@ def _process_single_doc(
     doc: sqlite3.Row,
     model: str,
     api_key: str,
-) -> str:
+) -> tuple[str, int, int, float]:
     doc_id = int(doc["id"])
     doc_numeral = str(doc["numeral"])
     doc_year = int(doc["year"])
@@ -328,9 +331,18 @@ def _process_single_doc(
     detected_type = ""
     any_expected = False
     rec_type = "dietas" if "DIETA" in normalize_text(title_web) else "planilla"
+    in_tok = 0
+    out_tok = 0
+    cost_usd = 0.0
 
     for page_num, png_bytes in enumerate(images, start=1):
-        res = call_gemini_image(png_bytes, page_num, doc_numeral, model=model, api_key=api_key)
+        res, page_usage = call_gemini_image(
+            png_bytes, page_num, doc_numeral, model=model, api_key=api_key
+        )
+        record_page_usage(conn, entity_id, doc_id, page_num, model, page_usage)
+        in_tok += page_usage.prompt_tokens
+        out_tok += page_usage.candidates_tokens + page_usage.thoughts_tokens
+        cost_usd += page_usage.estimated_cost_usd
         if period_raw is None and res.get("period_inside_pdf"):
             period_raw = res.get("period_inside_pdf")
         if updated_val is None and res.get("updated_inside_pdf"):
@@ -357,7 +369,7 @@ def _process_single_doc(
             """,
             (period_val, updated_val, method, f"Fuera de numeral: {detected_type}", doc_id),
         )
-        return "wrong_document"
+        return ("wrong_document", in_tok, out_tok, cost_usd)
 
     if doc_numeral == "03":
         row_count = _save_numeral_03_rows(
@@ -377,7 +389,7 @@ def _process_single_doc(
         """,
         (period_val, updated_val, method, row_count, doc_id),
     )
-    return "parsed"
+    return ("parsed", in_tok, out_tok, cost_usd)
 
 
 def process_ocr_documents(
@@ -387,8 +399,9 @@ def process_ocr_documents(
     limit: int | None = None,
     doc_id: int | None = None,
     db_path: Path = DB_PATH,
-) -> dict[str, int]:
+) -> dict[str, int | float]:
     """Procesa documentos pendientes de OCR (o uno específico por `--doc-id`) usando Gemini."""
+    load_dotenv_if_present()
     api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
     if not api_key:
         msg = "Falta GEMINI_API_KEY o GOOGLE_API_KEY en el entorno"
@@ -420,22 +433,37 @@ def process_ocr_documents(
         params,
     ).fetchall()
 
-    stats = {"processed": 0, "parsed": 0, "wrong_document": 0, "error": 0}
+    stats: dict[str, int | float] = {
+        "processed": 0,
+        "parsed": 0,
+        "wrong_document": 0,
+        "error": 0,
+        "prompt_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "estimated_cost_usd": 0.0,
+    }
     for doc in docs:
         cur_id = int(doc["id"])
         if not Path(str(doc["local_path"] or "")).exists():
-            stats["error"] += 1
+            stats["error"] = int(stats["error"]) + 1
             continue
-        stats["processed"] += 1
+        stats["processed"] = int(stats["processed"]) + 1
         try:
-            outcome = _process_single_doc(conn, entity_id, doc, model=model, api_key=api_key)
-            stats[outcome] += 1
+            outcome, in_tok, out_tok, doc_cost = _process_single_doc(
+                conn, entity_id, doc, model=model, api_key=api_key
+            )
+            stats[outcome] = int(stats[outcome]) + 1
+            stats["prompt_tokens"] = int(stats["prompt_tokens"]) + in_tok
+            stats["output_tokens"] = int(stats["output_tokens"]) + out_tok
+            stats["total_tokens"] = int(stats["total_tokens"]) + in_tok + out_tok
+            stats["estimated_cost_usd"] = round(float(stats["estimated_cost_usd"]) + doc_cost, 6)
         except Exception as exc:
             conn.execute(
                 "UPDATE documents SET parse_status = 'error', notes = ? WHERE id = ?",
                 (f"OCR {model}: {exc}", cur_id),
             )
-            stats["error"] += 1
+            stats["error"] = int(stats["error"]) + 1
 
     refresh_people_periods(conn, entity_id)
     conn.commit()

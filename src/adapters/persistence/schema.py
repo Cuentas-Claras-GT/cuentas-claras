@@ -175,6 +175,32 @@ CREATE TABLE IF NOT EXISTS budget_execution_entries (
     UNIQUE(document_id, entry_index)
 );
 
+CREATE TABLE IF NOT EXISTS budget_modification_entries (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    entity_id TEXT NOT NULL REFERENCES entities(id),
+    document_id INTEGER NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+    entry_index INTEGER NOT NULL,
+    page_number INTEGER NOT NULL,
+    year INTEGER NOT NULL,
+    month INTEGER,
+    period TEXT,
+    modification_type TEXT NOT NULL,
+    expediente_no TEXT NOT NULL DEFAULT '',
+    approval_date TEXT NOT NULL DEFAULT '',
+    backing_document TEXT NOT NULL DEFAULT '',
+    program_code TEXT NOT NULL DEFAULT '',
+    subprogram_code TEXT NOT NULL DEFAULT '',
+    project_code TEXT NOT NULL DEFAULT '',
+    activity_code TEXT NOT NULL DEFAULT '',
+    work_code TEXT NOT NULL DEFAULT '',
+    renglon TEXT NOT NULL DEFAULT '',
+    funding_source TEXT NOT NULL DEFAULT '',
+    description TEXT NOT NULL DEFAULT '',
+    debit_gtq REAL NOT NULL DEFAULT 0.0,
+    credit_gtq REAL NOT NULL DEFAULT 0.0,
+    UNIQUE(document_id, entry_index)
+);
+
 CREATE TABLE IF NOT EXISTS audit_findings (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     entity_id TEXT NOT NULL REFERENCES entities(id),
@@ -194,6 +220,23 @@ CREATE TABLE IF NOT EXISTS audit_findings (
     verification_status TEXT NOT NULL DEFAULT 'unverified',
     verification_score REAL
 );
+
+CREATE TABLE IF NOT EXISTS ocr_usage_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    entity_id TEXT NOT NULL REFERENCES entities(id),
+    document_id INTEGER NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+    page_number INTEGER NOT NULL,
+    model TEXT NOT NULL,
+    prompt_tokens INTEGER NOT NULL DEFAULT 0,
+    candidates_tokens INTEGER NOT NULL DEFAULT 0,
+    thoughts_tokens INTEGER NOT NULL DEFAULT 0,
+    total_tokens INTEGER NOT NULL DEFAULT 0,
+    estimated_cost_usd REAL NOT NULL DEFAULT 0.0,
+    created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_ocr_usage_entity_model
+    ON ocr_usage_log(entity_id, model);
 
 CREATE INDEX IF NOT EXISTS idx_documents_entity_numeral_year
     ON documents(entity_id, numeral, year);
@@ -230,6 +273,9 @@ CREATE INDEX IF NOT EXISTS idx_budget_exec_entity_year_flow
 
 CREATE INDEX IF NOT EXISTS idx_budget_exec_class
     ON budget_execution_entries(entity_id, year, spending_class);
+
+CREATE INDEX IF NOT EXISTS idx_budget_mod_entity_period
+    ON budget_modification_entries(entity_id, period);
 
 CREATE INDEX IF NOT EXISTS idx_findings_entity_numeral_period
     ON audit_findings(entity_id, numeral, period);

@@ -18,6 +18,10 @@ from src.adapters.parsers.sicoin_common import (
     parse_amounts_tail,
     record_budget_finding,
 )
+from src.adapters.parsers.sicoin_modifications import (
+    detect_modification_header,
+    persist_modification_document,
+)
 from src.adapters.persistence.db import init_db
 from src.domain.normalize import clean_whitespace
 from src.domain.settings import DB_PATH
@@ -343,6 +347,9 @@ def parse_document_08(
 
     header = detect_sicoin_header(pages[0], fallback_year=fallback_year)
     if header is None:
+        mod_header = detect_modification_header(pages[0], fallback_year=fallback_year)
+        if mod_header is not None:
+            return persist_modification_document(conn, doc_id, entity_id, pages, mod_header)
         conn.execute(
             "UPDATE documents SET parse_status = 'error', "
             "notes = 'Encabezado SICOIN no reconocido' WHERE id = ?",

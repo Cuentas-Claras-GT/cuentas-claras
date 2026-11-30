@@ -276,6 +276,7 @@ def clear_document_budget_data(conn: sqlite3.Connection, document_id: int) -> No
     """Elimina registros previos de presupuesto/ejecución y hallazgos de un documento."""
     conn.execute("DELETE FROM budget_entries WHERE document_id = ?", (document_id,))
     conn.execute("DELETE FROM budget_execution_entries WHERE document_id = ?", (document_id,))
+    conn.execute("DELETE FROM budget_modification_entries WHERE document_id = ?", (document_id,))
     conn.execute(
         """
         DELETE FROM audit_findings

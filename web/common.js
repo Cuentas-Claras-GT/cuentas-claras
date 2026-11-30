@@ -11,6 +11,7 @@
     { id: "salarios", href: "salarios.html", label: "Salarios" },
     { id: "presupuesto", href: "presupuesto.html", label: "Presupuesto" },
     { id: "transparencia", href: "transparencia.html", label: "Transparencia" },
+    { id: "cobertura", href: "cobertura.html", label: "Cobertura" },
   ];
 
   const GLOSSARY = {

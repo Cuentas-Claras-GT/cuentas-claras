@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cobertura Nacional — La Información Pública</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/base.css" />
+  <link rel="stylesheet" href="/components.css" />
+  <link rel="stylesheet" href="/viz.css" />
+</head>
+<body data-page="cobertura">
+  <header id="siteHeader"></header>
+
+  <main>
+    <div class="wrap page-intro reveal">
+      <div class="eyebrow">Cobertura nacional · Estado por municipalidad</div>
+      <h1>¿Qué municipalidades tienen datos actualizados y cuáles faltan?</h1>
+      <p class="lede">Vista general de todas las municipalidades registradas para distinguir cuándo un portal no tiene documentos publicados y cuándo sí existen archivos pero faltan por procesar (OCR o formatos no reconocidos).</p>
+    </div>
+
+    <div class="band">
+      <div class="wrap steps">
+        <div class="step">
+          <div class="step-top"><span class="step-num">1.</span><strong>Actualizada</strong></div>
+          <p>Tiene documentos recientes (2025–2026) publicados en el portal y al menos 35% ya leídos en tablas.</p>
+        </div>
+        <div class="step">
+          <div class="step-top"><span class="step-num">2.</span><strong>Subida sin procesar</strong></div>
+          <p>Sí hay documentos recientes descargados, pero la mayoría son escaneados (requieren OCR) o dieron error de lectura.</p>
+        </div>
+        <div class="step">
+          <div class="step-top"><span class="step-num">3.</span><strong>Desactualizada o sin datos</strong></div>
+          <p>Desactualizada solo tiene archivos históricos (&lt; 2025). Sin datos no tiene documentos descubiertos en el portal.</p>
+        </div>
+      </div>
+    </div>
+
+    <section class="block">
+      <div class="wrap">
+        <div id="covTotals"></div>
+
+        <div class="toolbar" style="margin-top:22px">
+          <input id="covSearch" type="search" placeholder="Buscar municipalidad…" aria-label="Buscar municipalidad" />
+          <select id="covStatusFilter" aria-label="Estado de cobertura">
+            <option value="">Todos los estados</option>
+            <option value="actualizada">Actualizada</option>
+            <option value="sin_procesar">Subida sin procesar</option>
+            <option value="desactualizada">Desactualizada (&lt; 2025)</option>
+            <option value="sin_datos">Sin datos en portal</option>
+          </select>
+          <select id="covProviderFilter" aria-label="Proveedor">
+            <option value="">Todos los proveedores</option>
+          </select>
+        </div>
+
+        <p id="covCount" class="muted-sm" style="margin:0 0 10px"></p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Municipalidad</th>
+                <th>Proveedor</th>
+                <th>Estado</th>
+                <th class="num">Último año</th>
+                <th class="num">Docs totales</th>
+                <th class="num">Leídos (%)</th>
+                <th class="num">Requiere OCR</th>
+                <th class="num">Errores</th>
+                <th>Portal oficial</th>
+              </tr>
+            </thead>
+            <tbody id="covBody">
+              <tr><td colspan="9" class="empty">Cargando cobertura nacional…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="siteFooter"></footer>
+
+  <script src="/common.js"></script>
+  <script src="/viz.js"></script>
+  <script src="/cobertura.js"></script>
+</body>
+</html>

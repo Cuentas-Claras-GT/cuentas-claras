@@ -24,6 +24,7 @@ from src.adapters.persistence.queries.core import (
     query_summary,
     query_turnover,
 )
+from src.adapters.persistence.queries.coverage import query_national_coverage
 from src.adapters.persistence.queries.remun import (
     query_person_profile,
     query_remuneration_summary,
@@ -96,6 +97,8 @@ class LaipRequestHandler(BaseHTTPRequestHandler):
         try:
             if parsed.path == "/api/entities":
                 self._send_json({"items": query_entities(conn)})
+            elif parsed.path == "/api/coverage":
+                self._send_json(query_national_coverage(conn))
             elif parsed.path == "/api/summary":
                 self._send_json(query_summary(conn, entity_id))
             elif parsed.path == "/api/employees":

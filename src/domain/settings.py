@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 from src.domain.models import PublicEntity
@@ -11,6 +12,22 @@ DATA_DIR = PROJECT_ROOT / "data"
 RAW_DIR = DATA_DIR / "raw"
 DB_PATH = DATA_DIR / "laip.db"
 WEB_DIR = PROJECT_ROOT / "web"
+
+
+def load_dotenv_if_present(env_path: Path = PROJECT_ROOT / ".env") -> None:
+    """Carga variables desde `.env` en `os.environ` sin sobrescribir las ya definidas."""
+    if not env_path.is_file():
+        return
+    for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, val = line.split("=", 1)
+        clean_key = key.strip()
+        clean_val = val.strip().strip("'\"")
+        if clean_key:
+            os.environ.setdefault(clean_key, clean_val)
+
 
 # Alias de compatibilidad hacia atrás; preferir `PublicEntity` en código nuevo.
 EntityConfig = PublicEntity
